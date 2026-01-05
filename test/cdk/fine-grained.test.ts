@@ -1,5 +1,5 @@
-import {expect as expectCDK, haveResource} from '@aws-cdk/assert';
-import {App} from "@aws-cdk/core";
+import {Template} from 'aws-cdk-lib/assertions';
+import {App} from "aws-cdk-lib";
 import CdkSampleApigwWithAuth0 = require('../../lib/cdk-sample-apigw-with-auth0-stack');
 
 test('Resources', () => {
@@ -12,27 +12,28 @@ test('Resources', () => {
         env: {region: 'ap-northeast-1'}
     });
     // THEN
-    expectCDK(stack).to(haveResource('AWS::ApiGateway::RestApi', {
+    const template = Template.fromStack(stack);
+    template.hasResourceProperties('AWS::ApiGateway::RestApi', {
         Name: 'Api'
-    }));
-    expectCDK(stack).to(haveResource('AWS::ApiGateway::Deployment', {}));
-    expectCDK(stack).to(haveResource('AWS::ApiGateway::Stage', {
+    });
+    template.hasResourceProperties('AWS::ApiGateway::Deployment', {});
+    template.hasResourceProperties('AWS::ApiGateway::Stage', {
         StageName: 'prod'
-    }));
-    expectCDK(stack).to(haveResource('AWS::Lambda::LayerVersion', {
-        CompatibleRuntimes: ['nodejs12.x'],
+    });
+    template.hasResourceProperties('AWS::Lambda::LayerVersion', {
+        CompatibleRuntimes: ['nodejs18.x'],
         Description: 'Node.js modules layer'
-    }));
-    expectCDK(stack).to(haveResource('AWS::Lambda::Function', {
+    });
+    template.hasResourceProperties('AWS::Lambda::Function', {
         Handler: 'index.handler',
-        Runtime: 'nodejs12.x'
-    }));
-    expectCDK(stack).to(haveResource('AWS::Lambda::Function', {
+        Runtime: 'nodejs18.x'
+    });
+    template.hasResourceProperties('AWS::Lambda::Function', {
         Handler: 'handler-authorizer-auth.handler',
-        Runtime: 'nodejs12.x',
+        Runtime: 'nodejs18.x',
         Description: 'For custom authorizer'
-    }));
-    expectCDK(stack).to(haveResource('AWS::ApiGateway::Authorizer', {
+    });
+    template.hasResourceProperties('AWS::ApiGateway::Authorizer', {
         IdentityValidationExpression: '^Bearer [-0-9a-zA-Z._]*$'
-    }));
+    });
 });
